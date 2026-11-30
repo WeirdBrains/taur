@@ -1,12 +1,12 @@
 # Making a release
 
-Releases use the shared [WeirdBrains](https://weirdbrains.com) release script, vendored from weirdnet-project-helpers as `scripts/weirdnet_release.py` and configured by `release.toml`. Don't edit the vendored copy: change weirdnet-project-helpers and re-vendor it. The script bumps the workspace version, checks the tree, runs the gates, commits, tags, and pushes. It does not build the public archive and it does not create a GitHub Release. Those assets are a separate step after the tag is on `main`.
+Releases use the shared [WeirdBrains](https://weirdbrains.com) release script, vendored from weirdnet-project-helpers as `scripts/weirdnet-release/` (run with `scripts/weirdnet-release/run`) and configured by `release.toml`. Don't edit the vendored copy: change weirdnet-project-helpers and re-vendor it. The script bumps the workspace version, checks the tree, runs the gates, commits, tags, and pushes. It does not build the public archive and it does not create a GitHub Release. Those assets are a separate step after the tag is on `main`.
 
 Run it from a clean `main` that is not behind `origin/main`. The default bump is the next minor, and patch goes back to 0. Release notes come from `## [Unreleased]` in `CHANGELOG.md`; a message argument is optional and adds a bullet.
 
 ```sh
-python3 scripts/weirdnet_release.py --dry-run
-python3 scripts/weirdnet_release.py
+scripts/weirdnet-release/run --dry-run
+scripts/weirdnet-release/run
 ```
 
 `1.2.0` becomes `1.3.0`. The commit message is `release: v1.3.0`. The annotated tag is `v1.3.0`. The push is one atomic update of `main` and that tag:
@@ -20,9 +20,9 @@ Other local tags are not pushed. An existing `v1.3.0` tag, locally or on `origin
 ## Which number changes
 
 ```sh
-python3 scripts/weirdnet_release.py --patch          # 1.2.0 -> 1.2.1, tag v1.2.1
-python3 scripts/weirdnet_release.py --major          # 1.2.0 -> 2.0.0, tag v2.0.0
-python3 scripts/weirdnet_release.py --version 1.4.0  # explicit stable core, tag v1.4.0
+scripts/weirdnet-release/run --patch          # 1.2.0 -> 1.2.1, tag v1.2.1
+scripts/weirdnet-release/run --major          # 1.2.0 -> 2.0.0, tag v2.0.0
+scripts/weirdnet-release/run --version 1.4.0  # explicit stable core, tag v1.4.0
 ```
 
 `--major`, `--patch`, and `--version` cannot be combined. Each component is `0` or a number without a leading zero. `1.2`, `01.2.0`, `1.2.3-rc.1`, `1.2.3+ghi`, and `v1.2.3` are rejected. The new version must be greater than the version in `[workspace.package]`.
@@ -35,7 +35,7 @@ python3 scripts/weirdnet_release.py --version 1.4.0  # explicit stable core, tag
 - `Cargo.lock` versions for `taur-cli`, `taur-core`, and `taur-server`
 - `CHANGELOG.md`: `## [Unreleased]` becomes `## [X.Y.Z] - YYYY-MM-DD` (America/New_York) and an empty `## [Unreleased]` stays on top
 - `packaging/arch/PKGBUILD` `pkgver`, set to the same workspace version (`pkgrel` stays 1), and `sha256sums` reset to the placeholder `UPSTREAM_TARBALL_SHA256` so a previous release tarball hash is not reused (`check-package-metadata.py set-pkgver`, a `release.toml` hook)
-- `packaging/arch/.SRCINFO`, regenerated (`weirdnet_release.py taur-srcinfo --tool auto`: `makepkg --printsrcinfo` when makepkg is on PATH, otherwise the script's own generator, which prints the same fields in the same order)
+- `packaging/arch/.SRCINFO`, regenerated (`weirdnet-release taur-srcinfo --tool auto`: `makepkg --printsrcinfo` when makepkg is on PATH, otherwise the script's own generator, which prints the same fields in the same order)
 - man pages, regenerated from the CLI so they show the same version
 
 Debian `control.in` and the RPM spec keep `@VERSION@` placeholders, which `scripts/package.sh` fills in. Before anything changes, `check-package-metadata.py check` confirms those markers and that the public Arch `pkgver` matches the current workspace version; after the bump it checks the new one.
@@ -47,9 +47,9 @@ Before the commit it runs `cargo fmt --all -- --check`, `cargo clippy --all-targ
 After the GitHub release exists and `set-tarball-sha256` has written the verified hash (and `.SRCINFO` is regenerated and committed):
 
 ```sh
-python3 scripts/weirdnet_release.py taur X.Y.Z --dry-run   # checks, downloads and compares the tarball, packs, taurctl whoami
-python3 scripts/weirdnet_release.py taur X.Y.Z             # taurctl pkg upload ARCHIVE --org WeirdBrains --yes
-python3 scripts/weirdnet_release.py assets X.Y.Z           # the release has every file in release.toml
+scripts/weirdnet-release/run taur X.Y.Z --dry-run   # checks, downloads and compares the tarball, packs, taurctl whoami
+scripts/weirdnet-release/run taur X.Y.Z             # taurctl pkg upload ARCHIVE --org WeirdBrains --yes
+scripts/weirdnet-release/run assets X.Y.Z           # the release has every file in release.toml
 ```
 
 ## GitHub release assets

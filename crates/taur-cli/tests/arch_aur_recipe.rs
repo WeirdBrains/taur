@@ -215,5 +215,5 @@ fn release_config_runs_the_package_metadata_hooks() {
     ] {
         assert!(cfg.contains(needle), "release.toml should run {needle}");
     }
-    assert!(repo().join("scripts/weirdnet_release.py").is_file());
+    assert!(repo().join("scripts/weirdnet-release/run").is_file());
 }

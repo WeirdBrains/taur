@@ -1,13 +1,13 @@
-# TAUR release config for weirdnet-project-helpers (scripts/weirdnet_release.py).
-# Usage: python3 scripts/weirdnet_release.py [--patch|--major|--version X.Y.Z] [--dry-run]
+# TAUR release config for weirdnet-project-helpers (scripts/weirdnet-release/run).
+# Usage: scripts/weirdnet-release/run [--patch|--major|--version X.Y.Z] [--dry-run]
 # Notes come from CHANGELOG.md `## [Unreleased]`; a message is optional.
-helpers = "0.1.1"
+helpers = "0.5.0"
 project = "taur"
 next = [
   "the v* tag runs .github/workflows/release.yml on the self-hosted runner (packages, smoke, GitHub release)",
-  "python3 scripts/check-package-metadata.py set-tarball-sha256 ... then python3 scripts/weirdnet_release.py taur-srcinfo packaging/arch --tool auto; commit",
-  "python3 scripts/weirdnet_release.py taur {version} --dry-run, then without --dry-run",
-  "python3 scripts/weirdnet_release.py assets {version}",
+  "python3 scripts/check-package-metadata.py set-tarball-sha256 ... then scripts/weirdnet-release/run taur-srcinfo packaging/arch --tool auto; commit",
+  "scripts/weirdnet-release/run taur {version} --dry-run, then without --dry-run",
+  "scripts/weirdnet-release/run assets {version}",
 ]
 
 # Build outside the checkout: export CARGO_TARGET_DIR (for example a scratch disk) before releasing.
@@ -31,7 +31,7 @@ pre = ["python3 scripts/check-package-metadata.py check {old} --root ."]
 post_bump = [
   # pkgver -> new, sha256sums -> UPSTREAM_TARBALL_SHA256 (a previous hash is never reused)
   "python3 scripts/check-package-metadata.py set-pkgver {version} --root .",
-  "python3 scripts/weirdnet_release.py taur-srcinfo packaging/arch --tool auto",
+  "scripts/weirdnet-release/run taur-srcinfo packaging/arch --tool auto",
   "python3 scripts/check-package-metadata.py check {version} --root .",
   "TAUR_UPDATE_MAN=1 cargo test --offline -p taur-cli --test cli man_pages_up_to_date -- --exact",
   "TAUR_UPDATE_MAN=1 cargo test --offline -p taur-server --test http taur_man_pages_up_to_date -- --exact",

@@ -33,7 +33,7 @@ jobs:
       - name: tags
         run: git fetch origin --tags
       - name: release config
-        run: python3 scripts/weirdnet_release.py validate
+        run: scripts/weirdnet-release/run validate
       - name: fmt
         run: cargo fmt --all -- --check
       - name: clippy
